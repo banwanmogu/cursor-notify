@@ -8,23 +8,26 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-// 若未设置环境变量，尝试从项目根目录的 .env 加载
+// 若未设置环境变量，依次尝试：.cursor/.env（Cursor 常用）、项目根 .env
+function loadEnvFile(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  const content = fs.readFileSync(filePath, 'utf8');
+  for (const line of content.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq > 0) {
+      const key = trimmed.slice(0, eq).trim();
+      const val = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+      if (key === 'FEISHU_WEBHOOK_URL' || key === 'FEISHU_SECRET') process.env[key] = val;
+    }
+  }
+}
 if (!process.env.FEISHU_WEBHOOK_URL || !process.env.FEISHU_SECRET) {
   try {
-    const envPath = path.resolve(process.cwd(), '.env');
-    if (fs.existsSync(envPath)) {
-      const content = fs.readFileSync(envPath, 'utf8');
-      for (const line of content.split('\n')) {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith('#')) continue;
-        const eq = trimmed.indexOf('=');
-        if (eq > 0) {
-          const key = trimmed.slice(0, eq).trim();
-          const val = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
-          if (key === 'FEISHU_WEBHOOK_URL' || key === 'FEISHU_SECRET') process.env[key] = val;
-        }
-      }
-    }
+    const root = process.cwd();
+    loadEnvFile(path.join(root, '.cursor', '.env'));
+    loadEnvFile(path.resolve(root, '.env'));
   } catch (_) {}
 }
 

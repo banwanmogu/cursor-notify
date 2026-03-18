@@ -1,0 +1,11 @@
+{
+  "name": "feishu-agent-notify",
+  "description": "在 Cursor Agent 运行结束时，通过飞书自定义机器人向手机推送提醒消息。安装后需配置 FEISHU_WEBHOOK_URL。",
+  "version": "1.0.0",
+  "author": {
+    "name": "cursorinot"
+  },
+  "keywords": ["feishu", "飞书", "notification", "reminder", "hooks", "agent"],
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/banwanmogu/cursor-notify"
+}
